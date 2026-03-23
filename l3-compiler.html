@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>L3 Compiler</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* BACK LINK */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 56px;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--ink); }
+
+    /* ARTICLE HEADER */
+    .article-header {
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 52px;
+    }
+
+    .article-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .article-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    .article-subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--soft);
+      margin-bottom: 24px;
+    }
+
+    .article-meta {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    /* BODY */
+    .article-body p {
+      font-size: 0.97rem;
+      color: var(--soft);
+      margin-bottom: 1.4rem;
+      line-height: 1.85;
+    }
+    .article-body p strong { color: var(--ink); font-weight: 400; }
+
+    .article-body h2 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 3rem 0 1rem;
+      padding-left: 16px;
+      border-left: 3px solid var(--accent);
+      /* override the shared h2 mono style */
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    /* PIPELINE */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin: 2rem 0;
+    }
+
+    .step { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+    .step-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 5px;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      transition: border-color 0.15s;
+    }
+    .step-box:hover { border-color: var(--accent); }
+
+    .step-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .arrow { color: var(--accent); font-size: 0.9rem; padding: 0 4px; margin-bottom: 16px; }
+
+    /* PHASE CARDS */
+    .phases {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 1.5rem 0 2.5rem;
+    }
+    @media (max-width: 500px) { .phases { grid-template-columns: 1fr; } }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      transition: border-color 0.15s;
+    }
+    .phase-card:hover { border-color: var(--accent); }
+
+    .phase-num {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      margin-bottom: 5px;
+    }
+
+    .phase-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .phase-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin: 0; }
+
+    /* CODE */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin: 1.5rem 0 2rem;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--soft);
+    }
+
+    .kw  { color: var(--accent); }
+    .fn  { color: var(--accent2); }
+    .cm  { color: var(--muted); font-style: italic; }
+    .op  { color: var(--soft); }
+
+    /* BLOCKQUOTE */
+    blockquote {
+      border-left: 3px solid var(--border);
+      margin: 2rem 0;
+      padding: 4px 0 4px 24px;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--soft);
+      line-height: 1.7;
+    }
+
+    /* TAGS */
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2rem; }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--soft);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 3px 11px;
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* FADE */
+    nav              { animation: fadeUp 0.4s ease both 0.00s; }
+    .back-link       { animation: fadeUp 0.4s ease both 0.05s; }
+    .article-header  { animation: fadeUp 0.4s ease both 0.10s; }
+    .article-body    { animation: fadeUp 0.4s ease both 0.17s; }
+    footer           { animation: fadeUp 0.4s ease both 0.24s; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-name">rayan.</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Work</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="mailto:rayan.boucheny@gmail.com">Email</a></li>
+  </ul>
+</nav>
+
+<a href="index.html" class="back-link">← Back</a>
+
+<header class="article-header">
+  <h1>Building a Compiler for L3</h1>
+  <p class="article-subtitle">Creating a complete Lisp-like language compiler and its VM.</p>
+</header>
+
+<div class="article-body">
+
+  <p>
+    I always found compilers fascinating. They are one of the more advanced piece of codes to ever exists, and
+    their design requires a deep understanding of pretty much everything in CS. This project was my chance to build
+    a simple, but complete compiler. Complete in a sense that it covers the full 'educational' pipeline, and is 
+    a bit more than just a bachelor-level toy project. I know real compilers are F1's engine :)
+  </p>
+
+  <p>
+    Over the semester I built a complete compiler for <strong>L3</strong> — a small but expressive
+    Lisp-like language — targeting low-level assembly. The pipeline covers the full journey:
+    from raw source text down to efficient, executable code.
+  </p>
+
+  <h2>The Pipeline</h2>
+
+  <div class="pipeline">
+    <div class="step"><div class="step-box">L3 source</div><div class="step-label">input</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="step-box">Desugaring</div><div class="step-label">L3 -> CL3</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="step-box">CPS IR</div><div class="step-label">Our IR</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="step-box">Register allocation, value representation</div><div class="step-label">phase 4</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="step-box">Optimizations</div><div class="step-label">Bunch of thems</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="step-box">ASM Converter</div><div class="step-label">phase 5</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="step-box">Run into our VM</div><div class="step-label">output</div></div>
+  </div>
+
+  <h2>Phase by Phase</h2>
+
+  <div class="phases">
+    <div class="phase-card">
+      <div class="phase-num">01 - DESUGARING</div>
+      <div class="phase-title">L3 → CL3 (Core L3)</div>
+      <p class="phase-desc">Mostly about transforming syntactic sugar, translating branches into their functional equivalents (i.e nicely done continuations)
+        and flattening nested definitions and recursive functions. This is finally translated into our AST.
+      </p>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">02 - CPS TRANSLATION</div>
+      <div class="phase-title">CL3 → CPS IR</div>
+      <p class="phase-desc">One major differences with *most* other compilers is that we do not make the use of a RTL/CFG SSA form. 
+        CPS is a functional IR where control flow is made explicit through the use of continuations. 
+        As functional languages are not "assignment heavy" but, however, "function heavy", this makes the IR easier to reason about.
+      </p>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">03 - VALUE REPRESENTATION</div>
+      <div class="phase-title">Representing Values</div>
+      <p class="phase-desc">Our language will be compiled so the value representation should be efficient in terms of hardware.
+        We use tagged values, because L3 is sort of dynamically typed, and also we avoid the overhead of using the heap and can make use of the tagged pointers
+        to do operations.
+      </p>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">04 - OPTIMIZATION</div>
+      <div class="phase-title">Bunch of thems!</div>
+      <p class="phase-desc">Dead code elimination, inlining, constant folding, etc... CPS form makes these transformations surprisingly clean.</p>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">05 - ASM CONVERSION</div>
+      <div class="phase-title">Assembly Conversion</div>
+      <p class="phase-desc">Our custom assembly contains 32 instructions. It is register based as it is fairly simple and we wanted to explore
+        register allocation as well as register based VM.
+      </p>
+    </div>
+  </div>
+
+  <h2>Side notes on our Rust VM</h2>
+
+  <h4>Threaded code</h4>
+  <p>The majority of toy VM we can usually find online are switch-based, meaning that the main loop is a big switch statement dispatching on the opcode. 
+  This is obviously simple to implement, but it is indeed not very efficient as we have to pay the cost of branching and switch dispatching at every instruction
+  (i.e we go back and forth between the "main loop" and the "handlers" of each instruction).</p>
+
+  <p>Instead, we could make use of the fact that GCC and clang allow us to goto a label directly.
+    We loved this approach, however, we wanted, as an educational project, to experiment with Rust. Thus, we implemented
+    a switch-based approach using pattern matching. Another example of Rust limitations, maybe! :)
+  </p>
+
+  <h4>Stack based optimizations</h4>
+  <p>Bunch of ideas we explored. Obviously, there are infinitely many more...!</p>
+  <ul>
+    <li>Super instructions</li>
+    <p>We started exploring super instructions, which we didn't know before. Clever idea to limit the dispatch overhead - even tho we tried limiting it with our label trick.</p>
+    <li>Constant folding</li>
+    <p>Obviously, runtime constant folding is a classic optimization for any sort of VM (I think I've read this in some VM book!).</p>
+    <li>Caching</li>
+    <p>We also explored caching the most used registers.</p>
+    <li>JIT!</li>
+    <p>With some more times, I would have loved to implement JIT compilation...!</p>
+  </ul>
+
+  <h2>The Takeaway</h2>
+
+  <blockquote>
+    The hardest part wasn't any single phase, it was keeping a clear mental model
+    of what invariants each pass maintained, and what the IR looked like at each stage.
+  </blockquote>
+
+  <p>
+    I loved this project because it was a lot of effort. A deep dive into a more realistic compiler design, with a lot of moving parts,
+    intermediate representations, optimizations and a VM. It was a lot of fun and making this with your own hand makes you realize
+    the infinite possibilities available to you while designing a compiler. It now makes more sense to me that we would have differente IRs,
+    optimizations based on the hardware we target.
+  </p>
+
+  <p>
+    I also never fully understood the concept of JIT compilation. It all became much clearer when we implemented our VM as I keep noticing
+    potentiel runtime patterns and optimizations we could do on the fly. It's a fascinating topic and I would love to explore it more in the future!
+  </p>
+
+  <p>Finally, I now know that designing a (almost) fully functional language is really weird stuff... I love writing Scala but come on.</p>
+
+  <hr/>
+
+  <div class="tech-tags">
+    <span class="chip">SCALA</span>
+    <span class="chip">C</span>
+    <span class="chip">RUST</span>
+    <span class="chip">VM</span>
+    <span class="chip">COMPILER</span>
+  </div>
+
+</div>
+
+<footer>
+  <span>© 2026 Rayan Boucheny</span>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/rayan-boucheny-23793826b/" target="_blank">LinkedIn</a>
+    <a href="mailto:rayan.boucheny@gmail.com">Email</a>
+  </div>
+</footer>
+
+</body>
+</html>

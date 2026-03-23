@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fuzzing an open-source project</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* BACK LINK */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 56px;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--ink); }
+
+    /* ARTICLE HEADER */
+    .article-header {
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 52px;
+    }
+
+    .article-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .article-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    .article-subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--soft);
+      margin-bottom: 24px;
+    }
+
+    .article-meta {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    /* BODY */
+    .article-body p {
+      font-size: 0.97rem;
+      color: var(--soft);
+      margin-bottom: 1.4rem;
+      line-height: 1.85;
+    }
+    .article-body p strong { color: var(--ink); font-weight: 400; }
+
+    .article-body ul {
+      margin: 0 0 1.4rem 1.5rem;
+      padding: 0;
+      list-style: disc;
+    }
+
+    .article-body li {
+      font-size: 0.97rem;
+      color: var(--soft);
+      margin-bottom: 0.5rem;
+      line-height: 1.85;
+    }
+
+    .paper-extract {
+      margin: 1.2rem 0 2rem;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .paper-extract p {
+      margin: 0 0 1rem;
+    }
+
+    .paper-extract p:last-child {
+      margin-bottom: 0;
+    }
+
+    .paper-extract ul {
+      margin: 0 0 1rem 1.15rem;
+      padding: 0;
+      color: var(--soft);
+    }
+
+    .paper-extract li {
+      margin-bottom: 0.35rem;
+      line-height: 1.8;
+    }
+
+    .article-body h2 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 3rem 0 1rem;
+      padding-left: 16px;
+      border-left: 3px solid var(--accent);
+      /* override the shared h2 mono style */
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    /* PIPELINE */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin: 2rem 0;
+    }
+
+    .step { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+    .step-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 5px;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      transition: border-color 0.15s;
+    }
+    .step-box:hover { border-color: var(--accent); }
+
+    .step-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .arrow { color: var(--accent); font-size: 0.9rem; padding: 0 4px; margin-bottom: 16px; }
+
+    /* PHASE CARDS */
+    .phases {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 1.5rem 0 2.5rem;
+    }
+    @media (max-width: 500px) { .phases { grid-template-columns: 1fr; } }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      transition: border-color 0.15s;
+    }
+    .phase-card:hover { border-color: var(--accent); }
+
+    .phase-num {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      margin-bottom: 5px;
+    }
+
+    .phase-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .phase-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin: 0; }
+
+    /* CODE */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin: 1.5rem 0 2rem;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--soft);
+    }
+
+    .kw  { color: var(--accent); }
+    .fn  { color: var(--accent2); }
+    .cm  { color: var(--muted); font-style: italic; }
+    .op  { color: var(--soft); }
+
+    /* BLOCKQUOTE */
+    blockquote {
+      border-left: 3px solid var(--border);
+      margin: 2rem 0;
+      padding: 4px 0 4px 24px;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--soft);
+      line-height: 1.7;
+    }
+
+    /* TAGS */
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2rem; }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--soft);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 3px 11px;
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* FADE */
+    nav              { animation: fadeUp 0.4s ease both 0.00s; }
+    .back-link       { animation: fadeUp 0.4s ease both 0.05s; }
+    .article-header  { animation: fadeUp 0.4s ease both 0.10s; }
+    .article-body    { animation: fadeUp 0.4s ease both 0.17s; }
+    footer           { animation: fadeUp 0.4s ease both 0.24s; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-name">rayan.</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Work</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="mailto:rayan.boucheny@gmail.com">Email</a></li>
+  </ul>
+</nav>
+
+<a href="index.html" class="back-link">← Back</a>
+
+<header class="article-header">
+  <h1>Fuzzing an open-source project</h1>
+  <p class="article-subtitle">How we found a bug in FreeType2.</p>
+</header>
+
+<div class="article-body">
+
+  <p>
+   Our software security course offered us the chance to go beyond theory and actually fuzz a real,
+   production-grade open-source library, and find a real bug.
+   We had to target an widely used open-source library, but not an extremely popular one
+   as they are already very well fuzzed. We went with FreeType2. FreeType2 is everywhere. It renders text on Linux desktops, Android phones, game engines, and PDF viewers. 
+   Because it continuously processes untrusted font files from the outside world, it is a prime target for security research.
+  </p>
+
+  <h2>Simple first runs</h2>
+  <p>
+    We started by running the existing ftfuzzer harness from OSS-Fuzz, both with its default seed corpus and without.
+    The overall coverage difference was surprisingly small. Line coverage went from 53.11% to 54.02% with seeds.
+    But the per-module story was more interesting. 
+  </p>
+
+  <p>
+    Complex formats like TrueType variable fonts (ttgxvar.c) relied heavily on the corpus: 
+    nested structures and tight validation checks are nearly impossible to reach with random bytes.
+    On the other hand, simpler legacy formats like WinFonts and BDF were actually covered better 
+    without a corpus. For some reason, random inputs stumbled into paths the corpus never exercised because
+    it simply lacked those font types. Fair.
+  </p>
+
+  <h2>Finding a bug</h2>
+  <p>
+    After the baseline run, we looked for the lowest-coverage modules with the highest security surface. 
+    Two stood out immediately. First, Signed Distance Field (SDF) rendering, introduced around 2020–2021,
+    had just 0.87% line coverage. 
+    It's a modern technique used in game engines for GPU text scaling, 
+    and it's full of floating-point and manual memory management over pointers.
+    Arguably, it is not widely used for now in practice, but it is become popular for some game engines (Godot) 
+    or Zed text editor. Also, SVG rendering sat at 9% line coverage, with a lots of affine transforms,
+    and dynamic allocations processing probably untrusted font data.
+
+    The root cause in both cases was the same: 
+    the default harness stops at FT_Load_Glyph and never calls the render step. 
+  </p>
+
+  <h4>Writing better harness</h4>
+  <h2>SDF Harness</h2>
+  <p>
+    Three targeted changes unlocked the SDF code paths: 
+    randomized font sizes (instead of a fixed 20pt before),
+    randomized load flags to hit the bitmap-compatible SDF path, 
+    and, most importantly, actually calling FT_Render_Glyph with FT_RENDER_MODE_SDF. 
+  </p>
+
+  <figure class="code-block">
+    <figcaption class="code-block-header">
+      <span>SDF harness</span>
+    </figcaption>
+    <pre><code><span class="cm">// Randomized size instead of fixed 20pt</span>
+<span class="kw">int</span> pt_size <span class="op">=</span> <span class="op">(</span> <span class="fn">rand</span><span class="op">()</span> <span class="op">%</span> <span class="op">60</span> <span class="op">)</span> <span class="op">+</span> <span class="op">6</span><span class="op">;</span>
+<span class="fn">FT_Set_Char_Size</span><span class="op">(</span> face, pt_size <span class="op">*</span> <span class="op">64</span>, pt_size <span class="op">*</span> <span class="op">64</span>, <span class="op">72</span>, <span class="op">72</span> <span class="op">);</span>
+
+<span class="cm">// Randomized load flags to cover bitmap + autohint paths</span>
+<span class="kw">FT_Int32</span> options<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span>
+    FT_LOAD_DEFAULT, FT_LOAD_NO_HINTING,
+    FT_LOAD_NO_BITMAP, FT_LOAD_FORCE_AUTOHINT, FT_LOAD_NO_AUTOHINT
+<span class="op">};</span>
+<span class="kw">FT_Int32</span> flags <span class="op">=</span> options<span class="op">[</span> <span class="fn">rand</span><span class="op">()</span> <span class="op">%</span> <span class="op">5</span> <span class="op">];</span>
+
+<span class="cm">// The critical addition: actually render with SDF</span>
+<span class="kw">if</span> <span class="op">(</span> <span class="fn">FT_Load_Glyph</span><span class="op">(</span> face, glyph_index, flags <span class="op">)</span> <span class="op">)</span> <span class="kw">continue</span><span class="op">;</span>
+<span class="fn">FT_Render_Glyph</span><span class="op">(</span> face<span class="op">-&gt;</span>glyph, FT_RENDER_MODE_SDF <span class="op">);</span>
+    </code></pre>
+  </figure>
+
+  <h2>SVG Harness</h2>
+  <p>
+    SVG required more work!
+    The OT-SVG renderer isn't registered by default, you have to explicitly call FT_Add_Module,
+    install dummy hooks via FT_Property_Set, load a glyph, and then dispatch into the SVG renderer by
+    calling FT_Render_Glyph. We also added explicit calls to the transform API to cover both the null-matrix
+    and general-transform branches which were not verified before.
+  </p>
+
+  <figure class="code-block">
+    <figcaption class="code-block-header">
+      <span>SVG harness</span>
+    </figcaption>
+    <pre><code><span class="cm">// 1. Register the OT-SVG renderer</span>
+<span class="fn">FT_Add_Module</span><span class="op">(</span> library,
+    <span class="op">(</span><span class="kw">FT_Module_Interface</span><span class="op">)</span> <span class="op">&amp;</span>ft_svg_renderer_class,
+    <span class="kw">sizeof</span><span class="op">(</span>SVG_RendererRec<span class="op">),</span>
+    FT_MODULE_RENDERER, <span class="op">"</span>ot-svg<span class="op">"</span>, <span class="op">0x10000L</span>, <span class="op">0x20000L</span> <span class="op">);</span>
+
+<span class="cm">// 2. Install dummy hooks to traverse the property API</span>
+SVG_RendererHooks hooks <span class="op">=</span> <span class="op">{</span>
+    <span class="op">.</span>init_svg   <span class="op">=</span> dummy_init_svg,
+    <span class="op">.</span>free_svg   <span class="op">=</span> dummy_free_svg,
+    <span class="op">.</span>render_svg <span class="op">=</span> dummy_render_svg
+<span class="op">};</span>
+<span class="fn">FT_Property_Set</span><span class="op">(</span> library, <span class="op">"</span>ot-svg<span class="op">"</span>, <span class="op">"</span>svg-hooks<span class="op">"</span>, <span class="op">&amp;</span>hooks <span class="op">);</span>
+
+<span class="cm">// 3. Load + dispatch into ft_svg_render</span>
+<span class="fn">FT_Load_Glyph</span><span class="op">(</span> face, <span class="op">0</span>, FT_LOAD_DEFAULT <span class="op">);</span>
+<span class="fn">FT_Render_Glyph</span><span class="op">(</span> face<span class="op">-&gt;</span>glyph, FT_RENDER_MODE_NORMAL <span class="op">);</span>
+
+<span class="cm">// 4. Exercise both transform branches</span>
+renderer<span class="op">-&gt;</span>clazz<span class="op">-&gt;</span><span class="fn">transform_glyph</span><span class="op">(</span> renderer, face<span class="op">-&gt;</span>glyph, <span class="op">nullptr</span>, <span class="op">nullptr</span> <span class="op">);</span>
+renderer<span class="op">-&gt;</span>clazz<span class="op">-&gt;</span><span class="fn">transform_glyph</span><span class="op">(</span> renderer, face<span class="op">-&gt;</span>glyph, <span class="op">&amp;</span>mtx, <span class="op">&amp;</span>delta <span class="op">);</span>
+    </code></pre>
+  </figure>
+
+  <h4>Found the real bug!</h4>
+  <p>
+    While running the base fuzzer on aflatin.c, we hit a floating-point exception in af_latin_stretch_top_tilde.
+    The function computes a height variable as max_y - min_y to interpolate glyph contour points during tilde accent rendering.
+    When a crafted font has identical vertical positions for those control points, height becomes zero, and is used as a denominator in a later division.
+  </p>
+
+  <figure class="code-block">
+    <figcaption class="code-block-header">
+      <span>Crash path</span>
+    </figcaption>
+    <pre><code><span class="cm">// Vulnerable path: denominator can become zero</span>
+height <span class="op">=</span> max_y <span class="op">-</span> min_y<span class="op">;</span> <span class="cm">// -&gt; 0 when min_y == max_y</span>
+
+<span class="cm">// Floating-point exception here</span>
+p<span class="op">-&gt;</span>y <span class="op">=</span> <span class="op">(</span> <span class="op">(</span> p<span class="op">-&gt;</span>y <span class="op">-</span> max_y <span class="op">)</span> <span class="op">*</span> target_height <span class="op">/</span> height <span class="op">)</span> <span class="op">+</span> max_y<span class="op">;</span>
+    </code></pre>
+  </figure>
+
+  <figure class="code-block">
+    <figcaption class="code-block-header">
+      <span>Patched version</span>
+    </figcaption>
+    <pre><code><span class="kw">if</span> <span class="op">(</span> min_y <span class="op">==</span> max_y <span class="op">)</span>
+    <span class="kw">return</span> <span class="op">0</span><span class="op">;</span> <span class="cm">// guard against division by zero</span>
+
+height <span class="op">=</span> max_y <span class="op">-</span> min_y<span class="op">;</span>
+<span class="cm">/* ... rest of the interpolation loop ... */</span>
+    </code></pre>
+  </figure>
+
+  <h2>Final thoughts</h2>
+  <p>
+    Fun enough, the bug was patched upstream shortly after our discovery, before we even reported it.
+    Triggering it requires only crafting a TrueType or OpenType font where tilde accent control points share a vertical position, achievable by handcrafting a custom font in FontForge.
+    Since FreeType is deployed across browsers, OS-level font rendering, and mobile platforms, a malicious font file, for example embedded in a website,
+    could crash a wide range of applications.
+    The primary impact is denial of service, though it could serve as a step in a larger exploit chain probably.
+  </p>
+
+  <p>
+    It is maybe not a dramatic security issue, but it is a real bug with some potential impact,
+    and more importantly it was really fun to discover and understand fuzzing while trying to break
+    real world software. Also, I think it is quite satisfying to discover a bug while using a custom
+    harness, because the default one didn't trigger it, which shows the value of writing good harnesses 
+    and targeting specific code paths.
+    I am definitely going to do this again, lol!
+  </p>
+
+  <hr/>
+
+  <div class="tech-tags">
+    <span class="chip">Fuzzing</span>
+    <span class="chip">Software security</span>
+    <span class="chip">FreeType2</span>
+    <span class="chip">C</span>
+  </div>
+
+</div>
+
+<footer>
+  <span>© 2026 Rayan Boucheny</span>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/rayan-boucheny-23793826b/" target="_blank">LinkedIn</a>
+    <a href="mailto:rayan.boucheny@gmail.com">Email</a>
+  </div>
+</footer>
+
+</body>
+</html>

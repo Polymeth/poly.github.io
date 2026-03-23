@@ -1,0 +1,263 @@
+@import url('https://fonts.googleapis.com/css2?family=Iosevka:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Epilogue:wght@300;400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #f5f2eb;
+  --surface: #edeae1;
+  --border:  #ddd9ce;
+  --ink:     #1c1b18;
+  --muted:   #8a8478;
+  --soft:    #5a5650;
+  --accent:  #a20201;
+  --accent2: #7a5c3a;
+
+  --font-display: 'Lora', serif;
+  --font-mono:    'Iosevka', monospace;
+  --font-body: 'Epilogue', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 80px 32px 120px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── NAV ── */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 80px;
+}
+
+.nav-name {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+
+.nav-links { display: flex; gap: 24px; list-style: none; }
+
+.nav-links a {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  transition: color 0.15s;
+}
+.nav-links a:hover,
+.nav-links a.active { color: var(--ink); }
+
+/* ── SECTIONS ── */
+section { margin-bottom: 64px; }
+
+/* ── HEADINGS ── */
+h2 {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* ── INTRO ── */
+.intro h1 {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+.intro h1 em { font-style: italic; color: var(--accent); }
+.intro p { color: var(--soft); margin-bottom: 10px; font-size: 0.97rem; }
+.intro a { color: var(--accent2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── PROJECT LIST ── */
+.project-list { display: flex; flex-direction: column; }
+
+.project {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: inherit;
+}
+.project:first-child { border-top: 1px solid var(--border); }
+.project-left { display: flex; flex-direction: column; gap: 3px; }
+
+.project-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  transition: color 0.15s;
+}
+a.project:hover .project-name { color: var(--accent); }
+
+.project-desc { font-size: 0.84rem; color: var(--muted); }
+
+.project-tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ── TRIVIA LIST ── */
+.trivia-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+.trivia-list li {
+  font-size: 0.93rem;
+  color: var(--soft);
+  padding-left: 18px;
+  position: relative;
+}
+.trivia-list li::before { content: '—'; position: absolute; left: 0; color: var(--border); }
+.trivia-list li a { color: var(--accent2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── CHIPS ── */
+.chip {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--soft);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 3px 11px;
+}
+
+/* ── FOOTER ── */
+footer {
+  margin-top: 72px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+footer span,
+.footer-links a {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.footer-links { display: flex; gap: 20px; }
+.footer-links a { text-decoration: none; transition: color 0.15s; }
+.footer-links a:hover { color: var(--ink); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+nav      { animation: fadeUp 0.4s ease both 0.00s; }
+.intro   { animation: fadeUp 0.4s ease both 0.07s; }
+.projects{ animation: fadeUp 0.4s ease both 0.14s; }
+.fun     { animation: fadeUp 0.4s ease both 0.21s; }
+.edu     { animation: fadeUp 0.4s ease both 0.12s; }
+.skills  { animation: fadeUp 0.4s ease both 0.17s; }
+.timeline{ animation: fadeUp 0.4s ease both 0.22s; }
+.contact { animation: fadeUp 0.4s ease both 0.27s; }
+footer   { animation: fadeUp 0.4s ease both 0.32s; }
+
+.back-link      { animation: fadeUp 0.4s ease both 0.05s; }
+.article-header { animation: fadeUp 0.4s ease both 0.10s; }
+.article-body   { animation: fadeUp 0.4s ease both 0.17s; }
+
+/* ── INFO NOTE ── */
+    /* INFO NOTE */
+    .info-note {
+      margin: 0 0 1.6rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .info-note-label {
+      display: inline-block;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .info-note p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--soft);
+      line-height: 1.75;
+    }
+
+        /* CODE */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 1.5rem 0 2rem;
+      overflow: hidden;
+    }
+
+    .code-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 0.62rem;
+      color: var(--muted);
+    }
+
+    .code-block pre {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--ink);
+    }
+
+    .code-block code {
+      display: block;
+      min-width: max-content;
+    }

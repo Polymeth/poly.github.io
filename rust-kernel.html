@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Exploring Rust in the kernel</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* BACK LINK */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 56px;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--ink); }
+
+    /* ARTICLE HEADER */
+    .article-header {
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 52px;
+    }
+
+    .article-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .article-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    .article-subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--soft);
+      margin-bottom: 24px;
+    }
+
+    .article-meta {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    /* BODY */
+    .article-body p {
+      font-size: 0.97rem;
+      color: var(--soft);
+      margin-bottom: 1.4rem;
+      line-height: 1.85;
+    }
+    .article-body p strong { color: var(--ink); font-weight: 400; }
+
+    .article-body ul {
+      margin: 0 0 1.4rem 1.5rem;
+      padding: 0;
+      list-style: disc;
+    }
+
+    .article-body li {
+      font-size: 0.97rem;
+      color: var(--soft);
+      margin-bottom: 0.5rem;
+      line-height: 1.85;
+    }
+
+    .paper-extract {
+      margin: 1.2rem 0 2rem;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .paper-extract p {
+      margin: 0 0 1rem;
+    }
+
+    .paper-extract p:last-child {
+      margin-bottom: 0;
+    }
+
+    .paper-extract ul {
+      margin: 0 0 1rem 1.15rem;
+      padding: 0;
+      color: var(--soft);
+    }
+
+    .paper-extract li {
+      margin-bottom: 0.35rem;
+      line-height: 1.8;
+    }
+
+    .article-body h2 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 3rem 0 1rem;
+      padding-left: 16px;
+      border-left: 3px solid var(--accent);
+      /* override the shared h2 mono style */
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    /* PIPELINE */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin: 2rem 0;
+    }
+
+    .step { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+    .step-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 5px;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      transition: border-color 0.15s;
+    }
+    .step-box:hover { border-color: var(--accent); }
+
+    .step-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .arrow { color: var(--accent); font-size: 0.9rem; padding: 0 4px; margin-bottom: 16px; }
+
+    /* PHASE CARDS */
+    .phases {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 1.5rem 0 2.5rem;
+    }
+    @media (max-width: 500px) { .phases { grid-template-columns: 1fr; } }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      transition: border-color 0.15s;
+    }
+    .phase-card:hover { border-color: var(--accent); }
+
+    .phase-num {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      margin-bottom: 5px;
+    }
+
+    .phase-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .phase-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin: 0; }
+
+    /* CODE */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin: 1.5rem 0 2rem;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--soft);
+    }
+
+    .kw  { color: var(--accent); }
+    .fn  { color: var(--accent2); }
+    .cm  { color: var(--muted); font-style: italic; }
+    .op  { color: var(--soft); }
+
+    /* BLOCKQUOTE */
+    blockquote {
+      border-left: 3px solid var(--border);
+      margin: 2rem 0;
+      padding: 4px 0 4px 24px;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--soft);
+      line-height: 1.7;
+    }
+
+    /* TAGS */
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2rem; }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--soft);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 3px 11px;
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* FADE */
+    nav              { animation: fadeUp 0.4s ease both 0.00s; }
+    .back-link       { animation: fadeUp 0.4s ease both 0.05s; }
+    .article-header  { animation: fadeUp 0.4s ease both 0.10s; }
+    .article-body    { animation: fadeUp 0.4s ease both 0.17s; }
+    footer           { animation: fadeUp 0.4s ease both 0.24s; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-name">rayan.</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Work</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="mailto:rayan.boucheny@gmail.com">Email</a></li>
+  </ul>
+</nav>
+
+<a href="index.html" class="back-link">← Back</a>
+
+<header class="article-header">
+  <h1>Exploring verified Rust for Linux kernel</h1>
+  <p class="article-subtitle">And why it is probably terrible for now.</p>
+</header>
+
+<div class="article-body">
+
+  <p>
+    Our Advanced Operating Systems course at EPFL is great. It covers Linux kernel from the inside,
+    with a lot of hands-on projects where we realized multiple modules such as a file system or a scheduler.
+  </p>
+
+  <p>
+    However, we also had the opportunity to explore a more research-oriented topic. We had to pick from a bunch of papers.
+    We picked <a href="https://arxiv.org/abs/2303.05491">Verus: Verifying Rust Programs using Linear Ghost Types</a>.
+  </p>
+
+  <h2>Verified data structures</h2>
+
+    <p>
+      The Linux kernel heavily relies on certain data struct tures shared by modules, such as radix trees and hash
+      tables. They are implemented in highly optimized C, both for speed and memory efficiency, but this makes them
+      highly unsafe, prone to memory safety and logic errors. Moreover, the inherent massive concurrency of operating
+      systems further exposes operations on these structures to potential issues (use-after-free, leaks ...)
+    </p>
+
+    <p>
+      We would argue that such important data structures are well designed, which is true, but the complexity of their
+      code makes reasoning about them complex, and this opens to potential vulnerabilities. These issues routinely
+      cause fundamental security vulnerabilities in commonly shipped code. To fix these issues in the context of the Linux kernel, coor dinated efforts to integrate more
+      Rust in the kernel’s code base have been made in recent years. The
+      guarantees of Rust’s memory model ensure that large classes of memory access-related bugs are eliminated, but
+      other implementation bugs can slip through the cracks. That’s where formal correctness comes in.
+    </p>  
+
+  <h2>Discussing the project</h2>
+  <p>
+    While our project report is <a href="docs/os-report.pdf">available here</a>, I wanted to share some of my personal notes on the project.
+  </p>
+
+  <p>
+    I've done a lot of different formal verification projects in the past, but this one was an real application and 
+    I could oversee the limitations of the approach in a real world setting. 
+  </p>
+
+  <h4>Linux current approach</h4>
+  <p>
+    The first important thing is that the mentality of programmers, especially system programmers, are really different from the
+    current "wave" of having formal verification for everything. The Linux kernel gives its contributors a lot of freedom
+    and responsibilities. Most data structures are implemented in C, using macros and abusing pointer arithmetic 
+    to be as efficient as possible. This raises a question about where we draw the line between "freedom" and "safety": should we 
+    rely on highly skilled programmers and reviewers, or on a system that is safe by construction?
+  </p>
+
+  <h4>Verified Rust for Linux</h4>
+  <p>
+    Our project showed that while Rust is a great language and is very interesting for Linux, its current verified alternatives
+    are not scalable for such a huge codebase. The main issue is that the verification process is really complex, especially when it comes to 
+    memory management and concurrency. A lot of boilerplate code that a maintainer has to produce, perfectly correctly, in order for its users,
+    typically senior engineers at Intel, to correctly use a linked-list structure they've been using for 20 years.
+  </p>
+
+  <p>
+    From our findings, the main memory problem, as a matter of example, comes from the conceptual "architecture" of code and not data 
+    structures themselves. Data structures leak because their concurrency is poorly handled, or because of unconsidered edge cases.
+    All of those problems are really hard to catch without fuzzers and complex static analysis, and they are not really tied to the language.
+    Arguably, a safer language such as Rust can help, but the verification process from the Verified Rust approach does not really help in that regard.
+  </p>
+
+  <h4>Conclusion: where to use formal verification?</h4>
+  <p> 
+    I think such applications of formal verification have a great future. They are great for testing invariants or robustness of 
+    certains modules. However, I think that, for a huge codebase like this, their usage would be more efficient if they were
+    used in a more "black-box" way, to verify the behavior of important algorithms that cannot be fuzzed easily, such as 
+    the scheduler or the journaling system, rather than the data structures. These algorithms can be really complex but 
+    they can be implemented and tested in a more isolated way, outside the codebase, and we would allow developers to keep their freedom
+    while doing research on criticals modules from the kernel.
+  </p>
+
+  <p>
+    I also wanted to note that I've been using, very quickly, formal verification for hardware, where later modifications
+    of the design are really costly or simply not possible in practice. In that context, I think the large overhead of verification 
+    processes is acceptable and, for me, absolutely necessary. Research is really interesting in that regard,
+    and I think that, in the future, we will see even more applications of formal verifcations in hardware, especially that 
+    we all have our favourite LLMs to help us with the boilerplate code :).
+  </p>
+
+  <hr/>
+
+  <div class="tech-tags">
+    <span class="chip">Rust</span>
+    <span class="chip">C</span>
+    <span class="chip">Linux kernel</span>
+    <span class="chip">Formal verification</span>
+  </div>
+
+</div>
+
+<footer>
+  <span>© 2026 Rayan Boucheny</span>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/rayan-boucheny-23793826b/" target="_blank">LinkedIn</a>
+    <a href="mailto:rayan.boucheny@gmail.com">Email</a>
+  </div>
+</footer>
+
+</body>
+</html>

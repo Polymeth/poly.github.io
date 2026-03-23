@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blueprinting an AI accelerator</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* BACK LINK */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 56px;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--ink); }
+
+    /* ARTICLE HEADER */
+    .article-header {
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 52px;
+    }
+
+    .article-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .article-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    .article-subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--soft);
+      margin-bottom: 24px;
+    }
+
+    .article-meta {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    /* BODY */
+    .article-body p {
+      font-size: 0.97rem;
+      color: var(--soft);
+      margin-bottom: 1.4rem;
+      line-height: 1.85;
+    }
+    .article-body p strong { color: var(--ink); font-weight: 400; }
+
+    .article-body ul {
+      margin: 0 0 1.4rem 1.5rem;
+      padding: 0;
+      list-style: disc;
+    }
+
+    .article-body li {
+      font-size: 0.97rem;
+      color: var(--soft);
+      margin-bottom: 0.5rem;
+      line-height: 1.85;
+    }
+
+    .article-figure {
+      margin: 0.8rem 0 1.6rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .article-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .article-figure figcaption {
+      margin: 0;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .article-figure-sm {
+      max-width: 480px;
+      margin: 0.8rem auto 1.6rem;
+    }
+
+    .paper-extract {
+      margin: 1.2rem 0 2rem;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .paper-extract p {
+      margin: 0 0 1rem;
+    }
+
+    .paper-extract p:last-child {
+      margin-bottom: 0;
+    }
+
+    .paper-extract ul {
+      margin: 0 0 1rem 1.15rem;
+      padding: 0;
+      color: var(--soft);
+    }
+
+    .paper-extract li {
+      margin-bottom: 0.35rem;
+      line-height: 1.8;
+    }
+
+    .article-body h2 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 3rem 0 1rem;
+      padding-left: 16px;
+      border-left: 3px solid var(--accent);
+      /* override the shared h2 mono style */
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    /* PIPELINE */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin: 2rem 0;
+    }
+
+    .step { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+    .step-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 5px;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      transition: border-color 0.15s;
+    }
+    .step-box:hover { border-color: var(--accent); }
+
+    .step-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .arrow { color: var(--accent); font-size: 0.9rem; padding: 0 4px; margin-bottom: 16px; }
+
+    /* PHASE CARDS */
+    .phases {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 1.5rem 0 2.5rem;
+    }
+    @media (max-width: 500px) { .phases { grid-template-columns: 1fr; } }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      transition: border-color 0.15s;
+    }
+    .phase-card:hover { border-color: var(--accent); }
+
+    .phase-num {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      margin-bottom: 5px;
+    }
+
+    .phase-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .phase-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin: 0; }
+
+    /* CODE */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin: 1.5rem 0 2rem;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--soft);
+    }
+
+    .kw  { color: var(--accent); }
+    .fn  { color: var(--accent2); }
+    .cm  { color: var(--muted); font-style: italic; }
+    .op  { color: var(--soft); }
+
+    /* BLOCKQUOTE */
+    blockquote {
+      border-left: 3px solid var(--border);
+      margin: 2rem 0;
+      padding: 4px 0 4px 24px;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--soft);
+      line-height: 1.7;
+    }
+
+    /* TAGS */
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2rem; }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--soft);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 3px 11px;
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* FADE */
+    nav              { animation: fadeUp 0.4s ease both 0.00s; }
+    .back-link       { animation: fadeUp 0.4s ease both 0.05s; }
+    .article-header  { animation: fadeUp 0.4s ease both 0.10s; }
+    .article-body    { animation: fadeUp 0.4s ease both 0.17s; }
+    footer           { animation: fadeUp 0.4s ease both 0.24s; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-name">rayan.</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Work</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="mailto:rayan.boucheny@gmail.com">Email</a></li>
+  </ul>
+</nav>
+
+<a href="index.html" class="back-link">← Back</a>
+
+<header class="article-header">
+  <h1>Blueprinting an AI Accelerator</h1>
+  <p class="article-subtitle">A introduction to AI accelerators architecture</p>
+</header>
+
+<div class="article-body">
+
+  <p>
+   Today, in this little post, I wanted to explore the creation of an AI accelerator from scratch.
+   We will see, step by step, why do we design such a piece of hardware, and what
+   are the main design choices we have to make.
+  </p>
+  <p>
+    <strong>Disclamer: We will make a small DNN inference accelerator for the sake of simplicity,
+      but we will explore the modifications we would need for a Transformer usage, and for a training usage.
+    </strong>
+  </p>
+
+  <h2>Why AI Accelerators?</h2>
+  <p>
+    I won't lose much time explaining why AI is important ; it is basically everywhere now, and probably
+    the hottest topic in the scientific and engineering world.
+    However, something that is less obvious to the general public is that we have (maybe, we still have too!)
+    to adapt our hardware to the needs of AI workloads. 
+    Even for some engineers, AI is just some math and PyTorch or TensorFlow code, and we never think
+    about the lower layers of the stack. Optimizing the maths is great, but what about the thing that
+    runs the code?
+  </p>
+  <h4>What is the most typical AI workload?</h4>
+  <p>
+    Our targetted AI workload is inference of <strong>deep neural networks</strong> (DNNs). I won't go
+    through these in details because many people over the internet already did it better than me,
+    but we have to understand the main aspect of DNNs to understand why we would want to make a new
+    hardware. 
+    Inference is basically the process of using a trained model to make a prediction. Thus, talking with
+    your favorite LLM is an inference workload. How to make my ClaudeminiGPT answer faster? Maybe, new hardware...!
+  </p>
+  <p><strong>Convolution</strong>, the main math operation in CNNs, can be mapped to some matrix multiplication
+    operations (using Toeplitz Matrix, or other algorithms). 
+    Transformers are mostly based on matrix multiplications as well but,
+    in addition, their attention mechanism also requires some softmax and other non-linear operations (this
+    is why I prefer to treat them as a separate case, at the end of the post).
+  </p>
+  <p>
+    So, the main operation we want to optimize for is matrix multiplication. It represents
+    more than 90% of the operations in a DNN inference, and even more in training.
+    Why is that crucial? Two important reason we will focus on in this post:
+    <ul>
+      <li>Matrices are typically enormous, and require a lot of memory. However, a DRAM access is extremely expensive.
+        Accessing a DRAM costs more than 33x more energy than accessing a specialized buffer on the chip. Even if the DRAM is on-chip!
+      </li>
+      <li>Floating point operations consumes 18x more power than integer operations, and takes 27% more area.</li>
+    </ul>
+
+    <figure class="article-figure">
+      <img src="img/fp-operations.png" alt="Comparison of floating-point operation costs." />
+      <figcaption>Cost of DRAM access, at the bottom</figcaption>
+    </figure>
+
+    <p>This mean we can leverage would want to optimize different aspects of our DNNs : instruction parallelism (it is the
+    same operation, a lot of time), memory accesses, and arithmetic precision.</p> 
+  </p>
+
+  <h4>Spatial architecture</h4>
+  <p>
+    There is one last thing we would like to exploit.
+    In classic CPUs and even GPUs, ALU are somehow "independant". A shceduler or some sort of hardware
+    is responsible for dispatching the operations to the different ALUs, and for moving the data around.
+    As our matrix multiplication operations are huge and re-use a lot of the same data, we would
+    love our ALUs to communicate together and share the data, without losing cycles and talking
+    to our scheduler. This is the main idea behind spatial architectures, and it is the main design choice
+    that led to the creation of <strong>systolic arrays</strong>, the most important component of most AI accelerators.
+
+    I won't go in details over systolic arrays as, again, many people already did it better than me,
+    and visually explaining it is much better than what I could do honestly. The main idea is that we have
+    a grid of MACs (Multiply-Accumulate Units), that are connected together, and that can share data together.
+    It is organized in a way that allows to compute matrix multiplications, so we love it here.
+  </p>
+
+  <figure class="article-figure">
+    <img src="img/spatial.png" alt="Illustration of spatial architecture and data movement between compute units." />
+    <figcaption>Spatial architecture intuition</figcaption>
+  </figure>
+
+  <h2>Are existing hardware that bad for inference?</h2>
+  <p>
+    One would argue that CPUs are GPUs are already very good and that we invested billions of dollars
+    in optimizing them to compute different things.
+  </p>
+  <p>
+    <strong>CPUs</strong> simply don't have enough parallelism and compute density. Modern CPUs have really
+    few ALUs compared to the amount we would require. Typical Xeon CPUs achieve around 2.6 TOP/s at 145W.
+  </p>
+  <p>
+    <strong>GPUs</strong> are better at parallelizing, but they lack latency. GPUs are loved and used
+    massivaly by the AI industry, but the reality is that they are not designed for inference at all.
+    Even for transformers.
+    The main problem is their latency. How so ? If you have done some GPU programming, I will remind
+    you the core concepts. One of them is that we should use the GPU as much as possible. Thus, we want
+    to use as much bandwidth as possible. This mean we want large matrices. This is the case no ? But this mean
+    we need large batches, which is not always the case for inference!
+  </p>
+  <p>
+    One last common problem is that floating points takes order of magnitude more power and area 
+    than integers, resulting in poor compute density.
+  </p>
+
+  <h2>Feature: Make systolic arrays the heart of the hardware</h4>
+  <p>
+    As explained before, systolic arrays are the best way to optimize our matrix multiplications.
+    We will choose a 256x256 MACs for our systolic array, which is a good sweet spot for 
+    the size of the matrices, and also for the area of the chip. 
+  </p>
+  
+  <h2>Feature: Using integer arithmetic</h4>
+  <p>
+    What a weird title, right? Maybe if you have done some ML, you are familiar with the concept
+    of quantization, which is basically the process of converting a floating point model to an integer one.
+    Funny enough, for inference, using <strong>INT8</strong> (integer with 8 bits) is often enough, with ~1% accuracy loss only.
+    This is a huge deal. A fixed point operation is, as we said before, more power efficient and takes
+    less area, but it is also faster. It is a simple ALU operation. A floating point operation
+    requires multiple ALUs, shifting, rounding and verification units, which takes so much more time.
+  </p>
+
+  <h2>Feature: Rethink the memory hierarchy</h2>
+  <p>
+    As we said before, memory accesses are really expensive. So, you want to know where your data is,
+    and re-use it as much as possible.
+  </p>
+  <h4>No cache</h4>
+  <p>
+    In our CS courses, cache are always presented as a good thing. Problem? Cache! However, they introduce
+    some latency, which is unpredictable. A cache hit is ~4 cycles, a miss can be ~100/200 cycles. 
+    For a pipeline that has to sustain mainly one execution unit (our systolic array!), this is a huge problem. 
+  </p>
+  <h4>Unified scratchpad memory</h4>
+  <p>
+    Scratchpad memories are SRAM (in general) units that are directly managed by the programmer.
+    They are good because, we know exactly what to access, where, and when. It is common for embbeded
+    applications, and is perfect for us as well. 
+    We decide that our Unified memory will be 24MB. Typical layers are 1024 x 4 bytes, and we have 5/6 layers. 24MB 
+    fits perfectly for a lot of applications, and is not too big for our chip. Yes, SRAM takes a lot of area.
+    Here, 24MB of SRAM is ~29% of our area. So currently, just the Systolic Array and the SRAM takes more than half the chip!
+  </p>
+  <p>
+    The trade-off is important. We ask the programmer to manage its memory, but we gain ~3/4x in latency and speed 
+    compare to off-chip memory. 
+  </p>
+  <h4>On-chip buffers</h4>
+  <p>
+    In order to not waste cycles during the matrix multiplication, we want to keep the partial sums close to us.
+    SRAM is on chip, but "far enough" to cause important latency. We prefer adding a small buffer, connected to the systolic array,
+    that holds the partial sums. We make it 4MB, which is enough to store all the partial sums (65536 x 8 bytes is 512KB), and we can have up to 16 of them at the same time!
+  </p>
+
+  <figure class="article-figure article-figure-sm">
+    <img src="img/accumulator.png" alt="Illustration of the accumulator unit." />
+    <figcaption>The accumulator buffer</figcaption>
+  </figure>
+
+  <h2>Feature: Separate memory and compute queues</h2>
+  <p>
+    During inference, weights are known in advance. However, loading them in the SRAM unified scratchpad
+    would waste a lot of space for already known data. We would like to use the server's DRAM for this, as we only need
+    weights layer per layer, which are typically not *that much* weights.
+    Thus, we can have a separate queue for memory operations, and a separate queue for compute operations.
+  </p>
+  <h4>Weighted FIFOs</h4>
+  <p>
+    What we can do is loading weights layer per layer, and starting the computation concurrently.
+    We observe that loading weights in such a way can be typically faster than doing the computation.
+  </p>
+  <p>Fun fact: actually, this is a questionnable approach. For small arithmetics workloads,
+    loading the weights are typically faster ... oups. Why ? Wait the end of the article :)
+  </p>
+
+  <h2>Feature: Specialized units other operations</h2>
+  <p>
+    DNNs (or even transformers) relies on other operations, such as RELUs. This typically requieres integers
+    multiplication, division or exponential, which are not supported by our systolic array.
+    We can add some small specialized units for these operations, that are connected to the systolic array.
+  </p>
+  <p>
+    Now that we have at least 2 differents kinds of units, we need some sort of "control" unit to dispatch the operation.
+    However, it's very simple to schedule the operations, so the control unit is fairly simple and will take
+    ~2% of our space. 
+  </p>
+
+  <h2>Feature: A minimal instruction set</h2>
+  <p>
+    We have few units, a little control unit and few memories. We can make them work together using a simple
+    ISA. We can have some simple instruction like "MatrixMult", or "Activate" which will apply the RELU operation
+    to the systolic array buffer, and write it back to the unified memory.
+    We also want some "control flow" instructions such as "LoadWeights" that will load the weights
+    from the DRAM.
+    Finally, we would like some memory management instructions, such as "MoveToBuffer" that will
+    move from DRAM to Unified memory, for example.
+  </p>
+  <p>
+    In general, we manage to make our little hardware work with only ~20 CISC operations, which is pretty good.
+  </p>
+
+  <h4>Consequence: We need a new software stack</h4>
+  <p>
+    Using a complete new and custom ISA means that we need a complete new stack. GCC won't do it for us.
+    However, the idea is that, if an engineer wants to create a new model, they will not have to write
+    assembly code. They want high level Python code that says "Hey, I want to do a matrix multiplication here". Thus, we can create a new backend for PyTorch and TensorFlow that will compile the high level code to our ISA.
+  </p>
+  <p>
+    A better engineering approach would be to create a new IR, that PyTorch, TensorFlow or any
+    other framework that you like and have rights to modify, can compile to. Then, our compiler will
+    be able to compile for your typical H100 GPU, but also for our custom hardware, without
+    touching the high level code. This is the approach that we chose, and it is the one that
+    most of the industry is taking, with MLIR or this kind of stuff.
+  </p>
+
+  <h2>We just built a TPU v1</h2>
+  <p>
+    If you are familiar with the TPU architecture, you may have noticed that we just built a TPU, first version.
+    TPUs are Google's AI accelerators, still used today, even though we are at version 7 now.
+  </p>
+
+  <figure class="article-figure">
+    <img src="img/tpu-arch.png" alt="TPU architecture diagram." />
+    <figcaption>TPU architecture, and spatial representation</figcaption>
+  </figure>
+
+  <h2>What are the limitations?</h2>
+  <p>
+    However, our architecture, I mean, the TPUv1 architecture, is not perfect. The main problem
+    are training workloads, and transformers.
+  </p>
+  <h4>Training computations</h4>
+  <p>
+    Training requires more precision, and more complex operations such as vector multiplication for weights, which
+    are not well supported by our little architecture. Google's solution for that was 
+    to create a vector unit and a vector memory. It is tied to the systolic array.
+    However, the vector unit takes a large amount of area, which is sadly necessary.
+  </p>
+  <p>
+    About the precision, Google used a new format, called bfloat16. Each vendors
+    have, somehow, their own format, but the idea is the same: tradeoff between floating point precision,
+    and low area usage by using less bits for the exponent and the mantissa.
+  </p>
+  <h4>Memory bandwidth</h4>
+  <p>
+    Recent models are so big that they don't fit in the on-chip memory, obviously. Thus,
+    stacked memory was a good solution for that. Allowing memory to be directly on the chip,
+    and not linked via a bus, we have x20 more bandwidth with much lower latency. This comes at the cost of ... money ahah.
+  </p>
+  <h4>TPU v4, quick overview</h4>
+  <p>
+    Latest TPUs have two smaller systolic arrays instead of one big one, and a lot more on-chip memory.
+    Their instruction set were also improved to be more of a VLIW ISA, and the instructions were DMA-ed and not coming from the CPU anymore.
+    They also used optical interconnects for the communication between the chips, which is usually a 3D torus.
+  </p>
+
+  <h2>Conclusion</h2>
+  <p>
+    In conclusion, the design of an accelerator, whatever it is, is a complex process that requires
+    to identify the main bottlenecks of a systematic workload, and to make trade-off decisions that will
+    allow you to optimize for these bottlenecks.
+  </p>
+  <hr/>
+
+  <div class="tech-tags">
+    <span class="chip">Rust</span>
+    <span class="chip">C</span>
+    <span class="chip">Linux kernel</span>
+    <span class="chip">Formal verification</span>
+  </div>
+
+</div>
+
+<footer>
+  <span>© 2026 Rayan Boucheny</span>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/rayan-boucheny-23793826b/" target="_blank">LinkedIn</a>
+    <a href="mailto:rayan.boucheny@gmail.com">Email</a>
+  </div>
+</footer>
+
+</body>
+</html>

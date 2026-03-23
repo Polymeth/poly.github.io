@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MLIR based dataflow circuit simulator</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* BACK LINK */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 56px;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--ink); }
+
+    /* ARTICLE HEADER */
+    .article-header {
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 52px;
+    }
+
+    .article-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .article-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    .article-subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--soft);
+      margin-bottom: 24px;
+    }
+
+    .article-meta {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    /* BODY */
+    .article-body p {
+      font-size: 0.97rem;
+      color: var(--soft);
+      margin-bottom: 1.4rem;
+      line-height: 1.85;
+    }
+    .article-body p strong { color: var(--ink); font-weight: 400; }
+
+    .article-body ul {
+      margin: 0 0 1.4rem 1.5rem;
+      padding: 0;
+      list-style: disc;
+    }
+
+    .article-body li {
+      font-size: 0.97rem;
+      color: var(--soft);
+      margin-bottom: 0.5rem;
+      line-height: 1.85;
+    }
+
+    .article-body h2 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 3rem 0 1rem;
+      padding-left: 16px;
+      border-left: 3px solid var(--accent);
+      /* override the shared h2 mono style */
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    /* PIPELINE */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin: 2rem 0;
+    }
+
+    .step { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+    .step-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 5px;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      transition: border-color 0.15s;
+    }
+    .step-box:hover { border-color: var(--accent); }
+
+    .step-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .arrow { color: var(--accent); font-size: 0.9rem; padding: 0 4px; margin-bottom: 16px; }
+
+    /* PHASE CARDS */
+    .phases {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 1.5rem 0 2.5rem;
+    }
+    @media (max-width: 500px) { .phases { grid-template-columns: 1fr; } }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      transition: border-color 0.15s;
+    }
+    .phase-card:hover { border-color: var(--accent); }
+
+    .phase-num {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      margin-bottom: 5px;
+    }
+
+    .phase-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .phase-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin: 0; }
+
+    /* DATAFLOW FIGURE */
+    .dataflow-section {
+      margin: 1.2rem 0 2.4rem;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .dataflow-lead {
+      margin: 0 0 1rem;
+      font-size: 0.93rem;
+      color: var(--soft);
+      line-height: 1.8;
+    }
+
+    .dataflow-figure {
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .dataflow-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .dataflow-caption {
+      margin: 0;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .channel-explain {
+      margin-top: 1rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .channel-explain { grid-template-columns: 1fr; }
+    }
+
+    .channel-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 10px 12px;
+    }
+
+    .channel-name {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .channel-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--soft);
+      line-height: 1.65;
+    }
+
+    .kw  { color: var(--accent); }
+    .fn  { color: var(--accent2); }
+    .cm  { color: var(--muted); font-style: italic; }
+    .op  { color: var(--soft); }
+
+    /* BLOCKQUOTE */
+    blockquote {
+      border-left: 3px solid var(--border);
+      margin: 2rem 0;
+      padding: 4px 0 4px 24px;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--soft);
+      line-height: 1.7;
+    }
+
+    /* TAGS */
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2rem; }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--soft);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 3px 11px;
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* FADE */
+    nav              { animation: fadeUp 0.4s ease both 0.00s; }
+    .back-link       { animation: fadeUp 0.4s ease both 0.05s; }
+    .article-header  { animation: fadeUp 0.4s ease both 0.10s; }
+    .article-body    { animation: fadeUp 0.4s ease both 0.17s; }
+    footer           { animation: fadeUp 0.4s ease both 0.24s; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-name">rayan.</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Work</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="mailto:rayan.boucheny@gmail.com">Email</a></li>
+  </ul>
+</nav>
+
+<a href="index.html" class="back-link">← Back</a>
+
+<header class="article-header">
+  <h1>MLIR based dataflow circuit simulator</h1>
+  <p class="article-subtitle">My introduction to MLIR</p>
+</header>
+
+<div class="article-body">
+
+  <aside class="info-note" role="note" aria-label="Article context">
+    <span class="info-note-label">Info</span>
+    <p>
+      This article is a little write-up on a project from 2023/24. It is a bit old-ish but it was
+      my first introduction to MLIR and was started during a summer internship which is my first real
+      experience in the industry/research. My writing style is not really polished but I wanted to share 
+      some bits of my reports that I thought were interesting, mostly because this started a great interest in compilers
+      and MLIR for me :).
+    </p>
+  </aside>
+
+  <p>
+    The demand for sophisticated Field-Programmable Gate Array (FPGAs) circuits has surged, driven by the
+    ever-increasing complexity of computational tasks. High-level synthesis compilers play a pivotal role in
+    this scenario, offering a bridge between high-level programming languages and the complex structure
+    of FPGAs. Among these compilers, <strong>Dynamatic</strong>, the one I worked one, stands out, 
+    being a high-level synthesis (HLS) compiler
+    producing dynamically scheduled circuits. However, with this new approach to circuits, which are usually
+    statically scheduled, and the MLIR architecture that combines multiple intermediate representations (IRs),
+    we can think about a new way of debugging HLS circuits. Without going through the whole Dynamatic
+    pipeline, which is explained better in multiple other papers, we will go through the important parts of it
+    that matters for the simulation.
+  </p>
+
+  <p>
+    The concept of the simulator is taking the compiler-produced handshake code, an IR made for cir-
+    cuit programming, as input, and running it like it would run on the circuit. It is made with the idea of
+    being the back-end of a visual front-end, which we will talk about on future sections. Thus, the goal is
+    mainly to make an accurate simulator. More precisely, a cycle-accurate simulator, which is not trivial at all
+    when realising how each component is independant from each others, and how some complex components
+    such as the memory controller can introduce delay in various unexpected ways
+  </p>
+
+  <h2>Handshake IR</h2>
+  <p>Dynamatic, our HLS compiler, goes through multiple IRs for optmization and transformation purposes. 
+  The one we are interested in is the handshake IR, which is the last IR before going to the actual circuit generation.
+  This IR is particularly made for circuit representation, aligning perfectly with the dataflow paradigm.
+  It is part of CIRCT, a library of MLIR dialects and tools for circuit design.
+  </p>
+
+  <figure class="code-block">
+    <figcaption class="code-block-header">
+      <span>MLIR / Handshake</span>
+      <span>addiBW.mlir</span>
+    </figcaption>
+    <pre><code><span class="kw">handshake.func</span> <span class="fn">@addiBW</span>(%arg0: i8, %arg1: i32, %start: none) <span class="op">-&gt;</span> i16 {
+      %ext0 = arith.extsi %arg0 : i8 to i32
+      %res = arith.addi %ext0, %arg1 : i32
+      %trunc = arith.trunci %res : i32 to i16
+      %returnVal = d_return %trunc : i16
+      end %returnVal : i16
+    }</code></pre>
+  </figure>
+
+  <h2>Phase by Phase</h2>
+
+  <section class="dataflow-section" aria-labelledby="dataflow-components-title">
+    <p class="dataflow-lead">
+      Before diving into the phases, here is the core intuition behind Dynamatic's dataflow model. I will not go into
+      the details too much, the project is better explained on <a href="https://dynamatic.epfl.ch/">its official website</a> and papers.
+      Components such as forks, joins, branches, merges, muxes, sources, and sinks are connected by channels,
+      represented with arrows in the diagram below.
+    </p>
+
+    <figure class="dataflow-figure">
+      <img src="img/dynamatic.png" alt="Dynamatic dataflow components including Fork, Join, Branch, Merge, Mux, CMerge, Source and Sink." />
+      <figcaption class="dataflow-caption">Figure 1 · Dataflow components</figcaption>
+    </figure>
+
+    <div class="channel-explain">
+      <article class="channel-card">
+        <div class="channel-name">Data</div>
+        <p>Carries the payload value from a source component to a destination component.</p>
+      </article>
+      <article class="channel-card">
+        <div class="channel-name">Valid</div>
+        <p>Indicates whether the payload currently on the channel is meaningful and available.</p>
+      </article>
+      <article class="channel-card">
+        <div class="channel-name">Ready</div>
+        <p>Flows backward from destination to source and tells whether the receiver can accept new data.</p>
+      </article>
+    </div>
+  </section>
+
+  <h2>Components modularity</h2>
+
+  <p>
+    An important part of the project was designing a modular architecture. This mean that we can change components
+    without re-compiling the whole simulator, which is important if we want to test, for example, different versions
+    of a "division" component. 
+  </p>
+  <p>
+    This was done using so-called "Execution Models". It is a class that you code one time, describing the behavior of a component,
+    that you include in a configuration file to be used in the simulator, with an associated tag. This way, you can change which
+    component you use using the same configuration file, without changing anything in the simulator code later on.
+  </p>
+  <p>
+    It was honestly very tricky to do at first. I've had to make my mind around how C++ classes works, and how
+    interface design works in general in this *very weird* language. But once I got it, I really liked that feature ! 
+  </p>
+
+  <h2>Achieving cycle accuracy</h2>
+
+  <p>
+    The simulator runs a continuous loop where each iteration represents one clock cycle.
+    Within a cycle, all operations are executed repeatedly until no dataflow state changes, meaning every component that can fire has been fired.
+    Each operation has an execution model (the custom one I talked about before) that defines its behavior via a tryExecute method.
+    Some components are stateless, but others (like buffers) need to store internal data across cycles, managed through a shared internalDataMap.
+    To handle hardware-like clock semantics, a rising edge mechanism ensures certain logic runs only once per cycle, mirroring VHDL's onRisingEdge(clk).
+    To prevent components from seeing each other's mid-cycle changes, rising edge writes go into a buffered channel map, which is only flushed to the real state at the end of each cycle. 
+    The cycle then resets its rising edge tracking and increments the cycle counter.
+  </p>
+
+  <p>
+    However,  circuits and electricity overall is fairly complicated to simulate correctly. There are a lot of edge cases,
+    and some components such as the memory controller can introduce delay in various unexpected ways.
+    Thus, achieving cycle accuracy was a very hard task, and required a lot of testing and debugging that I didn't have time
+    to do as much as I wanted. But I am still happy with the result, and I think it is a good base for future improvements!
+  </p>
+
+  <hr/>
+
+  <div class="tech-tags">
+    <span class="chip">C++</span>
+    <span class="chip">MLIR</span>
+    <span class="chip">HLS</span>
+  </div>
+
+</div>
+
+<footer>
+  <span>© 2026 Rayan Boucheny</span>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/rayan-boucheny-23793826b/" target="_blank">LinkedIn</a>
+    <a href="mailto:rayan.boucheny@gmail.com">Email</a>
+  </div>
+</footer>
+
+</body>
+</html>

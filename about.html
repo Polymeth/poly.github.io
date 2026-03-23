@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About - Rayan Boucheny</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    section { margin-bottom: 64px; }
+
+    /* INTRO */
+    .intro h1 {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
+    }
+    .intro h1 em { font-style: italic; color: var(--accent); }
+    .intro p { color: var(--soft); margin-bottom: 10px; font-size: 0.97rem; }
+    .intro a { color: var(--accent2); text-decoration: underline; text-underline-offset: 3px; }
+
+    /* EDUCATION */
+    .edu-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .edu-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .edu-item:first-child { border-top: 1px solid var(--border); }
+
+    .edu-school {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .edu-degree { font-size: 0.84rem; color: var(--muted); }
+
+    .edu-year {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* SKILLS */
+    .skill-groups { display: flex; flex-direction: column; gap: 16px; }
+
+    .skill-group-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--soft);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+
+    /* TIMELINE */
+    .timeline-list { display: flex; flex-direction: column; }
+
+    .tl-item {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 24px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tl-item:first-child { border-top: 1px solid var(--border); }
+
+    .tl-date {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding-top: 3px;
+    }
+
+    .tl-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .tl-where {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: var(--accent2);
+      margin-bottom: 6px;
+    }
+
+    .tl-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+
+    /* CONTACT */
+    .contact-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .contact-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--soft);
+      font-size: 0.88rem;
+      background: var(--surface);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .contact-link:hover { border-color: var(--accent); color: var(--ink); }
+
+    .contact-link span:first-child {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .contact-link span:last-child { font-size: 0.8rem; color: var(--muted); }
+
+    /* FADE */
+    nav       { animation: fadeUp 0.4s ease both 0.00s; }
+    .intro    { animation: fadeUp 0.4s ease both 0.07s; }
+    .edu      { animation: fadeUp 0.4s ease both 0.12s; }
+    .skills   { animation: fadeUp 0.4s ease both 0.17s; }
+    .timeline { animation: fadeUp 0.4s ease both 0.22s; }
+    .contact  { animation: fadeUp 0.4s ease both 0.27s; }
+    footer    { animation: fadeUp 0.4s ease both 0.32s; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-name">rayan.</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Work</a></li>
+    <li><a href="about.html" class="active">About</a></li>
+    <li><a href="mailto:rayan.boucheny@gmail.com">Email</a></li>
+  </ul>
+</nav>
+
+<section class="intro">
+  <h1>About <em>me.</em></h1>
+  <p>
+    I love exploring various low-level topics : VLSI, computer architecture, OS, compilers,
+    software optimization... I also enjoy leading projects and working in teams. My main 
+    motivation is building a deep understanding of how computers work, and applying it to build cool stuff
+    such as nice applications that are really useful to the world, to engineers, to doctors...
+  </p>
+  <p>
+    Outside of code, I love events organization (take a look at <a href="https://nuit-de-la-magistrale.ch/">La Nuit de la Magistrale</a>) !
+  </p>
+  <p>
+    My CV is available <a href="docs/CV_BOUCHENY_Rayan.pdf" target="_blank">here</a>.
+  </p>
+</section>
+
+<section class="edu">
+  <h2>Education</h2>
+  <div class="edu-list">
+    <div class="edu-item">
+      <div>
+        <div class="edu-school">EPFL</div>
+        <div class="edu-degree">MSc Computer Science (sp. Computer Engineering)</div>
+      </div>
+      <span class="edu-year">2024 - 2027</span>
+    </div>
+    <div class="edu-item">
+      <div>
+        <div class="edu-school">EPFL</div>
+        <div class="edu-degree">BSc Computer Science</div>
+      </div>
+      <span class="edu-year">2020 - 2024</span>
+    </div>
+    <div class="edu-item">
+      <div>
+        <div class="edu-school">Lycée Pablo Picasso - Perpignan</div>
+        <div class="edu-degree">BAC S SI, mention TB</div>
+      </div>
+      <span class="edu-year">2017 - 2020</span>
+    </div>
+  </div>
+</section>
+
+<section class="skills">
+  <h2>Skills</h2>
+  <div class="skill-groups">
+    <div>
+      <div class="skill-group-label">Languages</div>
+      <div class="chip-row">
+        <span class="chip">C</span>
+        <span class="chip">C++</span>
+        <span class="chip">Python</span>
+        <span class="chip">AArch64/RISC-V/x86</span>
+        <span class="chip">Verilog/VHDL</span>
+        <span class="chip">Go</span>
+        <span class="chip">Java / Kotlin</span>
+      </div>
+    </div>
+    <div>
+      <div class="skill-group-label">In general</div>
+      <div class="chip-row">
+        <span class="chip">LLVM/MLIR</span>
+        <span class="chip">Compilers</span>
+        <span class="chip">Modern computer architecture</span>
+        <span class="chip">GPUs architecture</span>
+        <span class="chip">Linux kernel</span>
+        <span class="chip">FPGAs</span>
+        <span class="chip">Embedded systems</span>
+        <span class="chip">Software security</span>
+        <span class="chip">Software engineering processes</span>
+        <span class="chip">Project management</span>
+        <span class="chip">Benchmarking real-world systems</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact">
+  <h2>Get in touch</h2>
+  <div class="contact-list">
+    <a href="mailto:rayan.boucheny@gmail.com" class="contact-link">
+      <span>Email</span>
+      <span>rayan.boucheny@gmail.com</span>
+    </a>
+    <a href="https://www.linkedin.com/in/rayan-boucheny-23793826b/" target="_blank" class="contact-link">
+      <span>LinkedIn</span>
+      <span>Rayan Boucheny</span>
+    </a>
+    <a href="docs/CV_BOUCHENY_Rayan.pdf" target="_blank" class="contact-link">
+      <span>CV</span>
+      <span>Curriculum Vitae</span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Rayan Boucheny</span>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/rayan-boucheny-23793826b/" target="_blank">LinkedIn</a>
+    <a href="mailto:rayan.boucheny@gmail.com">Email</a>
+  </div>
+</footer>
+
+</body>
+</html>
